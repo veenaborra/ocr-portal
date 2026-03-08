@@ -48,14 +48,38 @@
                         <label class="form-label fw-semibold">
                             Extracted Text
                         </label>
-                        <textarea
-                            id="output"
-                            class="form-control"
-                            rows="10"
-                            placeholder="OCR output will appear here...">
-                        </textarea>
-                    </div>
+                       <textarea
+id="output"
+class="form-control"
+rows="10"
+placeholder="OCR output will appear here..."></textarea>
 
+<br>
+
+<button
+class="btn btn-warning"
+onclick="checkSpelling()">
+Check Spelling
+</button>
+
+<h3 class="mt-4">Results</h3>
+
+<table class="table table-bordered table-striped">
+
+<thead>
+<tr>
+<th>Word</th>
+<th>Hamming</th>
+<th>LCS</th>
+<th>Levenshtein</th>
+<th>Jaro</th>
+<th>Benchmark</th>
+</tr>
+</thead>
+
+<tbody id="resultTable"></tbody>
+
+</table>
                     <!-- Statistics -->
                     <div class="row text-center mb-3">
                         <div class="col-md-3 col-6 mb-2">

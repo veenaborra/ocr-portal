@@ -1,3 +1,4 @@
+
 async function uploadImage() {
     const fileInput = document.getElementById("image");
     if (!fileInput.files.length) {
@@ -49,4 +50,47 @@ async function downloadDoc() {
     document.body.appendChild(a);
     a.click();
     a.remove();
+}
+
+
+async function checkSpelling() {
+
+    const text = document.getElementById("output").value;
+
+    if (!text.trim()) {
+        alert("No text to check");
+        return;
+    }
+
+    const res = await fetch("/spellcheck", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ text })
+    });
+
+    const results = await res.json();
+
+    const table = document.getElementById("resultTable");
+
+    table.innerHTML = "";
+
+    results.forEach(r => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${r.word}</td>
+            <td>${r.hamming}</td>
+            <td>${r.lcs}</td>
+            <td>${r.levenshtein}</td>
+            <td>${r.jaro}</td>
+            <td>${r.benchmark}</td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
 }

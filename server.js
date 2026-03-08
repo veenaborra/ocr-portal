@@ -4,6 +4,7 @@ import Tesseract from "tesseract.js";
 import cors from "cors";
 import  generateDoc  from "./utils/docGenerator.js";
 import getTextStats  from "./utils/stats.js";
+import { analyzeWord } from "./utils/spellchecker.js";
 import fs from "fs";
 
 const app = express();
@@ -36,7 +37,30 @@ console.log(text);
         }
     }
 });
+app.post("/spellcheck", (req, res) => {
 
+    try {
+
+        const { text } = req.body;
+
+        if (!text || text.trim().length === 0) {
+            return res.status(400).json({ error: "No text provided" });
+        }
+
+        const words = text
+            .trim()
+            .split(/\s+/)
+            .filter(w => w.length > 0);
+
+        const results = words.map(word => analyzeWord(word));
+
+        res.json(results);
+
+    } catch (err) {
+        res.status(500).json({ error: "Spell check failed" });
+    }
+
+});
 
 app.post("/download-docx", async (req, res) => {
     try {
