@@ -1,5 +1,10 @@
 
 async function uploadImage() {
+    const btn = document.getElementById("extractBtn");
+const spinner = document.getElementById("extractSpinner");
+
+btn.disabled = true;
+spinner.classList.remove("d-none");
     const fileInput = document.getElementById("image");
     if (!fileInput.files.length) {
         alert("Please select an image");
@@ -23,6 +28,8 @@ async function uploadImage() {
     document.getElementById("sentences").innerText = data.stats.sentences;
     document.getElementById("characters").innerText = data.stats.characters;
     document.getElementById("avg").innerText = data.stats.avgWordLength;
+    btn.disabled = false;
+spinner.classList.add("d-none");
 }
 
 async function downloadDoc() {
@@ -51,9 +58,23 @@ async function downloadDoc() {
     a.click();
     a.remove();
 }
+function colorResult(value,word){
+
+if(value==="Correct"){
+return `<span class="correct-text">${word?word:value}</span>`;
+}
+
+return `<span class="wrong-text">${word?word:value}</span>`;
+
+}
 
 
 async function checkSpelling() {
+    const btn = document.getElementById("spellBtn");
+const spinner = document.getElementById("spellSpinner");
+
+btn.disabled = true;
+spinner.classList.remove("d-none");
 
     const text = document.getElementById("output").value;
 
@@ -82,15 +103,34 @@ async function checkSpelling() {
 
         row.innerHTML = `
             <td>${r.word}</td>
-            <td>${r.hamming}</td>
-            <td>${r.lcs}</td>
-            <td>${r.levenshtein}</td>
-            <td>${r.jaro}</td>
-            <td>${r.benchmark}</td>
+            <td>${renderSegments(r.segments)}</td>
+            <td>${colorResult(r.hamming,r.word)}</td>
+<td>${colorResult(r.lcs,r.word)}</td>
+<td>${colorResult(r.levenshtein,r.word)}</td>
+<td>${colorResult(r.jaro,r.word)}</td>
+<td>${colorResult(r.benchmark)}</td>
         `;
 
         table.appendChild(row);
 
     });
+btn.disabled = false;
+spinner.classList.add("d-none");
+}
+
+
+function renderSegments(segments){
+
+if(!segments) return "-";
+
+return segments.map(seg => {
+
+if(seg.correct){
+return `<span class="correct">${seg.text}</span>`;
+}
+
+return `<span class="wrong">${seg.text}</span>`;
+
+}).join("");
 
 }

@@ -189,7 +189,14 @@ const benchmark = dictionary.has(word) ? "Correct" : "Wrong";
 
 /* backoff */
 
-const segment = benchmark==="Wrong" ? backoff(word) : null;
+let segments=null;
+
+if(benchmark==="Wrong"){
+
+segments=backoffSegment(word);
+segments=mergeWrongSegments(segments);
+
+}
 
 return {
 word,
@@ -198,7 +205,75 @@ lcs:lcsResult,
 levenshtein:levResult,
 jaro:jaroResult,
 benchmark,
-segment
+segments
 };
+
+}
+
+
+//backoff
+
+function backoffSegment(word){
+
+let bestPrefix="";
+
+for(let i=word.length;i>0;i--){
+
+const prefix=word.slice(0,i);
+
+if(dictionary.has(prefix)){
+bestPrefix=prefix;
+break;
+}
+
+}
+
+if(bestPrefix===""){
+return [{
+text:word,
+correct:false
+}];
+}
+
+const suffix=word.slice(bestPrefix.length);
+
+const segments=[];
+
+segments.push({
+text:bestPrefix,
+correct:true
+});
+
+if(suffix.length>0){
+
+segments.push({
+text:suffix,
+correct:false
+});
+
+}
+
+return segments;
+
+}
+function mergeWrongSegments(segments){
+
+let merged=[];
+
+for(const seg of segments){
+
+if(!seg.correct && merged.length && !merged[merged.length-1].correct){
+
+merged[merged.length-1].text+=seg.text;
+
+}else{
+
+merged.push({...seg});
+
+}
+
+}
+
+return merged;
 
 }
